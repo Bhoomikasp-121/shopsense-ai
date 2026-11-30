@@ -1,0 +1,32 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopSense</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>ShopSense</h1>
+    <p class="cart-count">Cart: <span id="cart-count">0</span></p>
+  </header>
+
+  <main>
+    <section class="filters" aria-label="Product filters">
+      <label for="search">Search products</label>
+      <input id="search" type="search" placeholder="Try &quot;laptop&quot;" />
+
+      <label for="category">Category</label>
+      <select id="category">
+        <option value="all">All</option>
+      </select>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="product-grid" class="grid" aria-label="Products"></section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
