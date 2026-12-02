@@ -9,7 +9,10 @@
 <body>
   <header class="site-header">
     <h1>ShopSense</h1>
-    <p class="cart-count">Cart: <span id="cart-count">0</span></p>
+    <p class="cart-count">
+  Cart: <span id="cart-count">0</span> items |
+  Total: <span id="cart-total">₹0</span>
+</p>
   </header>
 
   <main>
@@ -17,9 +20,16 @@
       <label for="search">Search products</label>
       <input id="search" type="search" placeholder="Try &quot;laptop&quot;" />
 
-      <label for="category">Category</label>
+            <label for="category">Category</label>
       <select id="category">
         <option value="all">All</option>
+      </select>
+
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="default">Default</option>
+        <option value="asc">Price: low to high</option>
+        <option value="desc">Price: high to low</option>
       </select>
     </section>
 
