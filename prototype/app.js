@@ -10,12 +10,19 @@
 const grid = document.querySelector("#product-grid");
 const searchInput = document.querySelector("#search");
 const categorySelect = document.querySelector("#category");
+const sortSelect = document.querySelector("#sort");
 const status = document.querySelector("#status");
 const cartCountEl = document.querySelector("#cart-count");
+const cartTotalEl = document.querySelector("#cart-total");
 
 let cart = [];
 
-const formatPrice = (n) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(n);
+const formatPrice = (n) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(n);
 
 function renderProducts(list) {
   grid.innerHTML = list
@@ -38,11 +45,17 @@ function renderProducts(list) {
 function getFiltered() {
   const term = searchInput.value.trim().toLowerCase();
   const cat = categorySelect.value;
-  return products.filter(
+
+  const filtered = products.filter(
     (p) =>
       p.name.toLowerCase().includes(term) &&
       (cat === "all" || p.category === cat)
   );
+
+  const sort = sortSelect.value;
+  if (sort === "asc") return [...filtered].sort((a, b) => a.price - b.price);
+  if (sort === "desc") return [...filtered].sort((a, b) => b.price - a.price);
+  return filtered;
 }
 
 function populateCategories() {
@@ -52,16 +65,25 @@ function populateCategories() {
     .join("");
 }
 
+function updateCart() {
+  cartCountEl.textContent = cart.length;
+  cartTotalEl.textContent = formatPrice(
+    cart.reduce((sum, p) => sum + p.price, 0)
+  );
+}
+
 grid.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-id]");
   if (!btn) return;
   const product = products.find((p) => p.id === Number(btn.dataset.id));
   cart = [...cart, product];
-  cartCountEl.textContent = cart.length;
+  updateCart();
 });
 
 searchInput.addEventListener("input", () => renderProducts(getFiltered()));
 categorySelect.addEventListener("change", () => renderProducts(getFiltered()));
+sortSelect.addEventListener("change", () => renderProducts(getFiltered()));
 
 populateCategories();
 renderProducts(products);
+updateCart();
