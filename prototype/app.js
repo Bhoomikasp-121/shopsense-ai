@@ -1,17 +1,11 @@
-﻿const products = [
-  { id: 1, name: "Acer Aspire 5 Laptop", price: 54999, category: "laptops" },
-  { id: 2, name: "Lenovo IdeaPad Slim 3", price: 47990, category: "laptops" },
-  { id: 3, name: "Boat Rockerz 450", price: 1499, category: "audio" },
-  { id: 4, name: "Sony WH-CH520", price: 3990, category: "audio" },
-  { id: 5, name: "Logitech M331 Mouse", price: 899, category: "accessories" },
-  { id: 6, name: "Portronics Keyboard", price: 1299, category: "accessories" },
-];
+﻿let products = [];
 
 const grid = document.querySelector("#product-grid");
 const searchInput = document.querySelector("#search");
 const categorySelect = document.querySelector("#category");
 const sortSelect = document.querySelector("#sort");
 const status = document.querySelector("#status");
+const retryBtn = document.querySelector("#retry");
 const cartCountEl = document.querySelector("#cart-count");
 const cartTotalEl = document.querySelector("#cart-total");
 
@@ -60,9 +54,9 @@ function getFiltered() {
 
 function populateCategories() {
   const cats = [...new Set(products.map((p) => p.category))];
-  categorySelect.innerHTML += cats
-    .map((c) => `<option value="${c}">${c}</option>`)
-    .join("");
+  categorySelect.innerHTML =
+    `<option value="all">All</option>` +
+    cats.map((c) => `<option value="${c}">${c}</option>`).join("");
 }
 
 function updateCart() {
@@ -70,6 +64,34 @@ function updateCart() {
   cartTotalEl.textContent = formatPrice(
     cart.reduce((sum, p) => sum + p.price, 0)
   );
+}
+
+async function loadProducts() {
+  retryBtn.hidden = true;
+  status.textContent = "Loading products...";
+  grid.innerHTML = "";
+
+  try {
+    const res = await fetch("https://fakestoreapi.com/products");
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+
+    const data = await res.json();
+
+    products = data.map(({ id, title, price, category }) => ({
+      id,
+      name: title,
+      price,
+      category,
+    }));
+
+    populateCategories();
+    renderProducts(getFiltered());
+  } catch (err) {
+    console.error(err);
+    status.textContent =
+      "Could not load products. Please check your connection and try again.";
+    retryBtn.hidden = false;
+  }
 }
 
 grid.addEventListener("click", (e) => {
@@ -83,7 +105,7 @@ grid.addEventListener("click", (e) => {
 searchInput.addEventListener("input", () => renderProducts(getFiltered()));
 categorySelect.addEventListener("change", () => renderProducts(getFiltered()));
 sortSelect.addEventListener("change", () => renderProducts(getFiltered()));
+retryBtn.addEventListener("click", loadProducts);
 
-populateCategories();
-renderProducts(products);
 updateCart();
+loadProducts();
